@@ -110,15 +110,15 @@ Rules for this plan:
 - [x] 3. Checkpoint - Food search
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Configuration (`config.py`)
-  - [ ] 4.1 Implement `config.py`
+- [x] 4. Configuration (`config.py`)
+  - [x] 4.1 Implement `config.py`
     - Add a `Settings` class and a `ConfigError`. Load `.env` with `python-dotenv`.
     - Fields: `twilio_account_sid`, `twilio_auth_token`, `anthropic_api_key`, `public_base_url`, `skip_signature_validation`.
     - Raise `ConfigError` naming any missing or empty variable. Require `PUBLIC_BASE_URL` to start with `https://` and strip any trailing `/`.
     - Never log secret values.
     - _Requirements: 11.1, 11.4, 11.5, 11.6, 11.7, 12.3_
 
-  - [ ]* 4.2 Write unit tests for config
+  - [x] 4.2 Write unit tests for config
     - File: `tests/test_config.py`.
     - Cover: a missing variable gives an error naming it (including `PUBLIC_BASE_URL`), a trailing slash is removed, a non-https URL is rejected, and a full set of values loads. Use `monkeypatch` for environment variables.
     - _Requirements: 11.1, 11.4, 11.6, 11.7, 13.9_
