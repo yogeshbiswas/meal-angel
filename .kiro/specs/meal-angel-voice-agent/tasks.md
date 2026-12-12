@@ -123,8 +123,8 @@ Rules for this plan:
     - Cover: a missing variable gives an error naming it (including `PUBLIC_BASE_URL`), a trailing slash is removed, a non-https URL is rejected, and a full set of values loads. Use `monkeypatch` for environment variables.
     - _Requirements: 11.1, 11.4, 11.6, 11.7, 13.9_
 
-- [ ] 5. Claude module (`ai_module.py`)
-  - [ ] 5.1 Implement `ai_module.py`
+- [x] 5. Claude module (`ai_module.py`)
+  - [x] 5.1 Implement `ai_module.py`
     - Import only from `anthropic` (`from anthropic import AsyncAnthropic`). This is the only file that imports the Anthropic SDK.
     - Add the constant `CLAUDE_MODEL_NAME = "claude-haiku-5-5"` and create the client with `AsyncAnthropic(api_key=...)`.
     - Build the system prompt as a constant with `known_areas` filled in. Cover: warm and patient tone, short sentences, at most 3 short sentences per reply, answer only from `find_open_food`, area mapping, one clarifying question, place-of-worship welcome and etiquette (langar for gurdwaras), spoken-style times, nothing-open handling, 911 guidance, 988 crisis guidance, and a goodbye. Pass it in the `system` parameter of `client.messages.create`.
@@ -136,7 +136,7 @@ Rules for this plan:
     - Wrap the Claude call in `try/except` and return a fixed kind fallback sentence on any error. Never raise.
     - _Requirements: 2.2, 2.3, 4.1, 4.2, 4.3, 5.1, 5.2, 5.3, 5.4, 5.5, 6.3, 6.4, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 8.1, 8.2, 8.3, 8.4, 8.5, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10_
 
-  - [ ]* 5.2 Write unit tests for `ai_module`
+  - [x] 5.2 Write unit tests for `ai_module`
     - File: `tests/test_ai_module.py`. Use async tests (`pytest-asyncio`) with a mocked `AsyncAnthropic` client so no network is used.
     - Cover: a plain text reply; a `tool_use` block for `find_open_food` is routed to `food_search.find_open_food`, the `tool_result` references the `tool_use` id, and the final text is returned; a `tool_use` block for an unknown tool returns a `tool_result` with `is_error` true and logs; a client exception returns the fallback text; and the system prompt contains the known areas, "988", and "911".
     - _Requirements: 2.3, 8.4, 9.6, 9.7, 9.8, 9.9, 13.7_
