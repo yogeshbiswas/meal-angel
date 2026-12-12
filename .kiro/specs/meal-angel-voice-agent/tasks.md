@@ -141,7 +141,7 @@ Rules for this plan:
     - Cover: a plain text reply; a `tool_use` block for `find_open_food` is routed to `food_search.find_open_food`, the `tool_result` references the `tool_use` id, and the final text is returned; a `tool_use` block for an unknown tool returns a `tool_result` with `is_error` true and logs; a client exception returns the fallback text; and the system prompt contains the known areas, "988", and "911".
     - _Requirements: 2.3, 8.4, 9.6, 9.7, 9.8, 9.9, 13.7_
 
-- [ ] 6. Web app (`main.py`)
+- [x] 6. Web app (`main.py`)
   - [x] 6.1 Implement `POST /incoming-call` with signature validation
     - Create the FastAPI app in `main.py`.
     - Validate `X-Twilio-Signature` with the `twilio` `RequestValidator`, using the URL `PUBLIC_BASE_URL + "/incoming-call"` and not `request.url`. Return HTTP 403 with an empty body on failure.
@@ -149,7 +149,7 @@ Rules for this plan:
     - On success return TwiML with `<Connect><ConversationRelay url="wss://.../ws" welcomeGreeting="..."/></Connect>`. Build the `wss://` URL from `PUBLIC_BASE_URL` by swapping `https://` for `wss://` and adding `/ws`. The greeting introduces "Meal Angel" and asks for the caller's city, neighborhood, or nearby streets.
     - _Requirements: 1.1, 1.2, 1.6, 2.1, 12.1, 12.2, 12.3, 12.4_
 
-  - [ ] 6.2 Implement startup checks and the `/ws` WebSocket
+  - [x] 6.2 Implement startup checks and the `/ws` WebSocket
     - On startup, load settings and the food list. Store the places and `known_areas` in app state. Let `ConfigError` and `FoodListError` stop startup with their message.
     - Keep `call_histories: dict[str, list]` keyed by `callSid`.
     - In the `/ws` loop, parse each message as JSON and route by `type`: `setup` creates an empty history, `prompt` awaits `ai_module.get_reply` and sends `{"type": "text", "token": reply, "last": true}`, `interrupt`, `dtmf`, and `error` are logged and otherwise ignored, and any unknown type is logged and ignored.
@@ -157,12 +157,12 @@ Rules for this plan:
     - On close, log the event and delete that call's history.
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 9.2, 9.9, 10.9, 10.10, 10.11, 11.4, 11.6, 15.1_
 
-  - [ ]* 6.3 Write tests for `/incoming-call`
+  - [x] 6.3 Write tests for `/incoming-call`
     - File: `tests/test_incoming_call.py`. Use FastAPI `TestClient` and set test environment variables with `monkeypatch`.
     - Cover: a valid signature built from `PUBLIC_BASE_URL` passes even though the request host is `localhost`, an invalid signature gives 403 with an empty body, the TwiML contains `ConversationRelay`, the `wss://.../ws` URL, and the greeting, and skip mode works.
     - _Requirements: 1.1, 1.2, 1.6, 12.1, 12.2, 12.3, 12.4, 13.10, 13.11_
 
-  - [ ]* 6.4 Write tests for the WebSocket
+  - [x] 6.4 Write tests for the WebSocket
     - File: `tests/test_websocket.py`. Replace `ai_module.get_reply` with an async mock.
     - Cover: `setup` then `prompt` returns a `text` message with `last` true, `interrupt`, `dtmf`, and `error` do not close the socket, an unknown type, invalid JSON, and a `prompt` with no `voicePrompt` are ignored and the next valid prompt still gets a reply, and the history is discarded on close.
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 9.2, 13.12_

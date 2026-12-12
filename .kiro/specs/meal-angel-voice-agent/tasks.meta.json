@@ -184,6 +184,49 @@
         "chatSessionId": "sess_56570c3e-f944-44b4-af66-e44c570876a1",
         "timestamp": 1797114267111
       }
+    ],
+    "6.2 Implement startup checks and the `/ws` WebSocket": [
+      {
+        "executionId": "5d2c4bc8-4c03-428f-8de8-e86e53a6f6e9",
+        "chatSessionId": "sess_7f02e712-6fa2-45e7-b17c-e82fdf9b7baf",
+        "timestamp": 1797114354518
+      },
+      {
+        "executionId": "5d2c4bc8-4c03-428f-8de8-e86e53a6f6e9",
+        "chatSessionId": "sess_7f02e712-6fa2-45e7-b17c-e82fdf9b7baf",
+        "timestamp": 1797114647130
+      }
+    ],
+    "6. Web app (`main.py`)": [
+      {
+        "executionId": "5d2c4bc8-4c03-428f-8de8-e86e53a6f6e9",
+        "chatSessionId": "sess_7f02e712-6fa2-45e7-b17c-e82fdf9b7baf",
+        "timestamp": 1797114647245
+      }
+    ],
+    "6.3 Write tests for `/incoming-call`": [
+      {
+        "executionId": "bef9d582-97ed-4e85-bb12-2b73020334f3",
+        "chatSessionId": "sess_be045c23-dd10-4d2a-be79-21f62c404fe2",
+        "timestamp": 1797114783381
+      },
+      {
+        "executionId": "bef9d582-97ed-4e85-bb12-2b73020334f3",
+        "chatSessionId": "sess_be045c23-dd10-4d2a-be79-21f62c404fe2",
+        "timestamp": 1797114977813
+      }
+    ],
+    "6.4 Write tests for the WebSocket": [
+      {
+        "executionId": "c950524e-8cbf-438d-a0df-2b8378faa90f",
+        "chatSessionId": "sess_9f2dc037-bf74-4949-9e77-3976d351f173",
+        "timestamp": 1797115434817
+      },
+      {
+        "executionId": "c950524e-8cbf-438d-a0df-2b8378faa90f",
+        "chatSessionId": "sess_9f2dc037-bf74-4949-9e77-3976d351f173",
+        "timestamp": 1797115497457
+      }
     ]
   }
 }
