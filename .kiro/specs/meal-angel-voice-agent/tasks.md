@@ -27,7 +27,7 @@ Rules for this plan:
     - Create `pytest.ini` with `asyncio_mode = auto` and `testpaths = tests`.
     - _Requirements: 11.1, 11.2, 11.3, 13.8_
 
-- [ ] 2. Food search logic (`food_search.py`) and data file
+- [x] 2. Food search logic (`food_search.py`) and data file
   - [x] 2.1 Create data classes, loader, and `known_areas`
     - In `food_search.py`, add a module comment, the `PLACE_TYPES` list, frozen dataclasses `ScheduleEntry`, `FoodPlace`, `NextOpening`, `FoodSearchResult`, and `FoodListError`.
     - Write `load_food_places(path="data/food_places.json")`. It checks every required field, every `type` against `PLACE_TYPES`, and the `HH:MM` time format. On any problem it raises `FoodListError` naming the file and the problem.
@@ -41,7 +41,7 @@ Rules for this plan:
     - Include at least one place of worship with etiquette tips and one food pantry or soup kitchen.
     - _Requirements: 10.1, 10.5, 10.6, 10.7, 10.8_
 
-  - [ ] 2.3 Implement `find_open_food`
+  - [x] 2.3 Implement `find_open_food`
     - Add `find_open_food(area, food_places, now=None)` to `food_search.py`.
     - Normalize the area (trim, collapse spaces, lowercase) before comparing.
     - Default `now` to the current time in `America/Phoenix` using `zoneinfo`.
@@ -95,19 +95,19 @@ Rules for this plan:
     - **Property 7: Repeated searches are idempotent**
     - **Validates: Requirements 3.9**
 
-  - [ ]* 2.13 Write unit tests for `find_open_food`
+  - [x]* 2.13 Write unit tests for `find_open_food`
     - File: `tests/test_food_search.py`.
     - Cover: an open place, a closed place, exact open time (open) and exact close time (closed), several schedule entries, area matching with mixed case and extra spaces, the 3-place limit, the next opening later today, the next opening on a later day, and nothing at all.
     - Pass a fixed `now` so no test depends on the real clock.
     - _Requirements: 3.2, 3.3, 3.5, 3.6, 3.7, 6.1, 6.2, 13.3_
 
-  - [ ]* 2.14 Write unit tests for the real data file
+  - [x]* 2.14 Write unit tests for the real data file
     - File: `tests/test_food_data.py`.
     - Load `data/food_places.json`. Check it is valid, has exactly 5 places, all marked as sample data, `known_areas` is correct, weekday coverage meets the rule (at most 2 uncovered hours per day), and the daily gurdwara with langar notes is present.
     - Add a small test that a bad record raises `FoodListError` naming the problem.
     - _Requirements: 10.5, 10.6, 10.7, 10.8, 10.9, 10.11, 13.5_
 
-- [ ] 3. Checkpoint - Food search
+- [x] 3. Checkpoint - Food search
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 4. Configuration (`config.py`)

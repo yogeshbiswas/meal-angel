@@ -6,7 +6,17 @@
 import json
 import re
 from dataclasses import dataclass
-from datetime import datetime, time
+from datetime import datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+# The most open places we ever return in one answer.
+MAX_RESULTS = 3
+
+# How many days ahead we look for the next opening.
+NEXT_OPENING_DAYS = 7
+
+# The time zone used for "now" when the caller does not give one.
+LOCAL_TIMEZONE = "America/Phoenix"
 
 # The kinds of food place we accept in the data file.
 PLACE_TYPES = [
@@ -68,6 +78,9 @@ class FoodSearchResult:
 
     open_places: tuple
     next_opening: "NextOpening | None"
+    # Today's hours for each open place (same order as open_places): the
+    # schedule entry that covers the search time.
+    hours_today: tuple = ()
 
 
 def _fail(path, problem):
@@ -184,3 +197,78 @@ def known_areas(food_places):
         if place.area not in areas:
             areas.append(place.area)
     return areas
+
+
+def _local_timezone():
+    """Return the America/Phoenix time zone.
+
+    If the system has no time zone database (common on Windows without the
+    'tzdata' package), use a fixed UTC-7 offset, which is correct for Arizona
+    because it does not use daylight saving time.
+    """
+    try:
+        return ZoneInfo(LOCAL_TIMEZONE)
+    except ZoneInfoNotFoundError:
+        return timezone(timedelta(hours=-7), LOCAL_TIMEZONE)
+
+
+def _normalize_area(area):
+    """Trim, collapse repeated spaces, and lowercase an area name."""
+    return " ".join(str(area).split()).lower()
+
+
+def _entry_covering(place, now):
+    """Return the schedule entry that has the place open at 'now', or None."""
+    current = now.time().replace(tzinfo=None)
+    for entry in place.schedule:
+        if now.weekday() in entry.weekdays and entry.open_time <= current < entry.close_time:
+            return entry
+    return None
+
+
+def _earliest_opening_after(place, now):
+    """Return the earliest datetime within 7 days, strictly after 'now', when the place opens."""
+    limit = now + timedelta(days=NEXT_OPENING_DAYS)
+    best = None
+    for offset in range(NEXT_OPENING_DAYS + 1):
+        day = now + timedelta(days=offset)
+        for entry in place.schedule:
+            if day.weekday() not in entry.weekdays:
+                continue
+            opens_at = datetime.combine(day.date(), entry.open_time, tzinfo=now.tzinfo)
+            if now < opens_at <= limit and (best is None or opens_at < best):
+                best = opens_at
+    return best
+
+
+def find_open_food(area, food_places, now=None):
+    """Find up to 3 places in the area that are open now.
+
+    If none are open, also report the earliest opening within the next 7 days.
+    'now' defaults to the current time in Arizona (America/Phoenix).
+    """
+    if now is None:
+        now = datetime.now(_local_timezone())
+
+    wanted = _normalize_area(area)
+    in_area = [p for p in food_places if _normalize_area(p.area) == wanted]
+
+    open_places = []
+    hours = []
+    for place in in_area:
+        entry = _entry_covering(place, now)
+        if entry is not None:
+            open_places.append(place)
+            hours.append(entry)
+            if len(open_places) == MAX_RESULTS:
+                break
+
+    if open_places:
+        return FoodSearchResult(tuple(open_places), None, tuple(hours))
+
+    next_opening = None
+    for place in in_area:
+        opens_at = _earliest_opening_after(place, now)
+        if opens_at is not None and (next_opening is None or opens_at < next_opening.opens_at):
+            next_opening = NextOpening(place, opens_at)
+    return FoodSearchResult((), next_opening, ())
