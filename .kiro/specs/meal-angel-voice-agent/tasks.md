@@ -142,7 +142,7 @@ Rules for this plan:
     - _Requirements: 2.3, 8.4, 9.6, 9.7, 9.8, 9.9, 13.7_
 
 - [ ] 6. Web app (`main.py`)
-  - [ ] 6.1 Implement `POST /incoming-call` with signature validation
+  - [x] 6.1 Implement `POST /incoming-call` with signature validation
     - Create the FastAPI app in `main.py`.
     - Validate `X-Twilio-Signature` with the `twilio` `RequestValidator`, using the URL `PUBLIC_BASE_URL + "/incoming-call"` and not `request.url`. Return HTTP 403 with an empty body on failure.
     - Skip validation only when `skip_signature_validation` is set, and log a warning once at startup.

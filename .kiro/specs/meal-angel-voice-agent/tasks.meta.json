@@ -172,6 +172,18 @@
         "chatSessionId": "sess_04f92d83-733f-4844-8637-204a459722e8",
         "timestamp": 1797113947257
       }
+    ],
+    "6.1 Implement `POST /incoming-call` with signature validation": [
+      {
+        "executionId": "10b8722d-4d61-4dbe-aad4-2c436c90dd9f",
+        "chatSessionId": "sess_56570c3e-f944-44b4-af66-e44c570876a1",
+        "timestamp": 1797114109641
+      },
+      {
+        "executionId": "10b8722d-4d61-4dbe-aad4-2c436c90dd9f",
+        "chatSessionId": "sess_56570c3e-f944-44b4-af66-e44c570876a1",
+        "timestamp": 1797114267111
+      }
     ]
   }
 }
