@@ -28,13 +28,13 @@ Rules for this plan:
     - _Requirements: 11.1, 11.2, 11.3, 13.8_
 
 - [ ] 2. Food search logic (`food_search.py`) and data file
-  - [ ] 2.1 Create data classes, loader, and `known_areas`
+  - [x] 2.1 Create data classes, loader, and `known_areas`
     - In `food_search.py`, add a module comment, the `PLACE_TYPES` list, frozen dataclasses `ScheduleEntry`, `FoodPlace`, `NextOpening`, `FoodSearchResult`, and `FoodListError`.
     - Write `load_food_places(path="data/food_places.json")`. It checks every required field, every `type` against `PLACE_TYPES`, and the `HH:MM` time format. On any problem it raises `FoodListError` naming the file and the problem.
     - Write `known_areas(food_places)` that returns the distinct `area` values.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.9, 10.10, 10.11_
 
-  - [ ] 2.2 Create `data/food_places.json` with 5 sample places
+  - [x] 2.2 Create `data/food_places.json` with 5 sample places
     - Exactly 5 places in the Phoenix and Scottsdale area, each with `"sample_data": true` and a note saying the data is invented.
     - Include morning, evening, and weekend schedule entries so that every minute of every weekday has at least one place open, except at most 2 hours per day.
     - Include one gurdwara open all 7 days for at least 10 hours a day, with notes saying it serves langar every day and sharing simple etiquette tips.

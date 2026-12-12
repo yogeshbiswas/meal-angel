@@ -31,6 +31,30 @@
         "chatSessionId": "sess_1b5c3cda-270a-4817-a2a1-da3897276607",
         "timestamp": 1797111631590
       }
+    ],
+    "2.1 Create data classes, loader, and `known_areas`": [
+      {
+        "executionId": "f13be7a0-b74a-4a3d-ab45-4efd1352aa69",
+        "chatSessionId": "sess_89cc6d6a-e019-4959-818d-9a9ef06e62c4",
+        "timestamp": 1797111945460
+      },
+      {
+        "executionId": "f13be7a0-b74a-4a3d-ab45-4efd1352aa69",
+        "chatSessionId": "sess_89cc6d6a-e019-4959-818d-9a9ef06e62c4",
+        "timestamp": 1797111990841
+      }
+    ],
+    "2.2 Create `data/food_places.json` with 5 sample places": [
+      {
+        "executionId": "9aa7d1d8-e370-4ba5-ac27-4a3f0a03db07",
+        "chatSessionId": "sess_383c1750-0db0-4549-b839-13d84d4105c2",
+        "timestamp": 1797112272592
+      },
+      {
+        "executionId": "9aa7d1d8-e370-4ba5-ac27-4a3f0a03db07",
+        "chatSessionId": "sess_383c1750-0db0-4549-b839-13d84d4105c2",
+        "timestamp": 1797112349347
+      }
     ]
   }
 }

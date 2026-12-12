@@ -1,0 +1,61 @@
+[
+  {
+    "name": "Sample Sunrise Gurdwara",
+    "type": "gurdwara",
+    "address": "100 Sample Street, Phoenix, AZ 85001",
+    "area": "Phoenix",
+    "schedule": [
+      {"weekdays": [0, 1, 2, 3, 4, 5, 6], "open": "06:00", "close": "20:00"}
+    ],
+    "notes": "Serves langar, a free vegetarian meal, every day. Everyone is welcome, no matter their faith. Etiquette tips: cover your head with a scarf or cloth, take off your shoes at the door, and wash your hands. Meals are eaten sitting on the floor, and you do not need to pay or bring anything. This is sample data. The place is invented and not real.",
+    "sample_data": true
+  },
+  {
+    "name": "Sample Central Food Pantry",
+    "type": "food pantry",
+    "address": "200 Sample Avenue, Phoenix, AZ 85003",
+    "area": "Phoenix",
+    "schedule": [
+      {"weekdays": [0, 1, 2, 3, 4], "open": "08:00", "close": "13:00"}
+    ],
+    "notes": "Hands out free grocery boxes. Bring a bag if you can, but you do not need ID. This is sample data. The place is invented and not real.",
+    "sample_data": true
+  },
+  {
+    "name": "Sample Night Owl Soup Kitchen",
+    "type": "soup kitchen",
+    "address": "300 Sample Road, Phoenix, AZ 85004",
+    "area": "Phoenix",
+    "schedule": [
+      {"weekdays": [0, 1, 2, 3, 4, 5, 6], "open": "00:00", "close": "06:00"},
+      {"weekdays": [0, 1, 2, 3, 4, 5, 6], "open": "20:00", "close": "23:59"},
+      {"weekdays": [5, 6], "open": "11:00", "close": "14:00"}
+    ],
+    "notes": "Serves free hot meals early in the morning and late in the evening on weekdays, and at midday on weekends. No sign-up needed. This is sample data. The place is invented and not real.",
+    "sample_data": true
+  },
+  {
+    "name": "Sample Community Church",
+    "type": "church",
+    "address": "400 Sample Boulevard, Scottsdale, AZ 85251",
+    "area": "Scottsdale",
+    "schedule": [
+      {"weekdays": [0, 1, 2, 3, 4], "open": "17:00", "close": "21:00"},
+      {"weekdays": [6], "open": "09:00", "close": "13:00"}
+    ],
+    "notes": "Serves a free dinner on weekdays and a free brunch on Sundays. Etiquette tips: dress comfortably, enter quietly, and feel free to skip any prayer. Staff will happily seat you. This is sample data. The place is invented and not real.",
+    "sample_data": true
+  },
+  {
+    "name": "Sample Lotus Temple",
+    "type": "temple",
+    "address": "500 Sample Lane, Scottsdale, AZ 85257",
+    "area": "Scottsdale",
+    "schedule": [
+      {"weekdays": [0, 1, 2, 3, 4], "open": "06:00", "close": "10:00"},
+      {"weekdays": [5, 6], "open": "10:00", "close": "15:00"}
+    ],
+    "notes": "Offers a free vegetarian meal after morning prayers and on weekends. Etiquette tips: take off your shoes before going inside, dress modestly, and speak softly. This is sample data. The place is invented and not real.",
+    "sample_data": true
+  }
+]
