@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+twilio
+anthropic
+python-dotenv
+pytest
+pytest-asyncio
+hypothesis
+httpx

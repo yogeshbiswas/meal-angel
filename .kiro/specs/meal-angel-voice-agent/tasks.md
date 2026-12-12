@@ -13,14 +13,14 @@ Rules for this plan:
 
 ## Tasks
 
-- [ ] 1. Project setup
-  - [ ] 1.1 Create `requirements.txt` and ask the user before installing anything
+- [x] 1. Project setup
+  - [x] 1.1 Create `requirements.txt` and ask the user before installing anything
     - Create `requirements.txt` listing: `fastapi`, `uvicorn`, `twilio`, `anthropic`, `python-dotenv`, `pytest`, `pytest-asyncio`, `hypothesis`, `httpx`.
     - Do NOT list `google-genai`. Do NOT run `pip install`. Before any dependency is installed (including `anthropic`, `hypothesis`, `pytest-asyncio`, `httpx`), ask the user for permission with the user_input tool. List the packages and explain what each is for. Wait for the answer.
     - If the user says no or "later", continue writing code but skip running tests. Tell the user which commands to run themselves.
     - _Requirements: 13.8_
 
-  - [ ] 1.2 Create project scaffolding files
+  - [x] 1.2 Create project scaffolding files
     - Create empty folders and files: `data/`, `tests/`, `tests/__init__.py`.
     - Create `.env.example` listing `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `ANTHROPIC_API_KEY`, `PUBLIC_BASE_URL` (all empty), and the optional `SKIP_SIGNATURE_VALIDATION` with a comment that it is for local testing only. Add a comment that `PUBLIC_BASE_URL` looks like `https://abc123.ngrok-free.app` and changes each time ngrok restarts.
     - Check `.gitignore` and add a `.env` line if it is missing. Edit the file only; do not run git.
