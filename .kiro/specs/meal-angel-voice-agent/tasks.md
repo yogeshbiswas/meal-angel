@@ -167,8 +167,8 @@ Rules for this plan:
     - Cover: `setup` then `prompt` returns a `text` message with `last` true, `interrupt`, `dtmf`, and `error` do not close the socket, an unknown type, invalid JSON, and a `prompt` with no `voicePrompt` are ignored and the next valid prompt still gets a reply, and the history is discarded on close.
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 9.2, 13.12_
 
-- [ ] 7. Documentation
-  - [ ] 7.1 Write the README
+- [x] 7. Documentation
+  - [x] 7.1 Write the README
     - Update `README.md` with: prerequisites (Python 3, Twilio account and number, Anthropic API key, ngrok), numbered setup steps (virtual environment, install dependencies, copy `.env.example` to `.env`, fill in keys including `PUBLIC_BASE_URL`), numbered steps to start uvicorn, start ngrok, copy the ngrok https address into `PUBLIC_BASE_URL`, restart the app, and set the Twilio number's incoming-call webhook to `<PUBLIC_BASE_URL>/incoming-call`.
     - Add the test command (`pytest`), a statement that the food places are sample data and not real, a list of what is out of scope for Phase 1, and a warning that `.env` must never be committed.
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 15.1, 15.3_
