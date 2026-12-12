@@ -30,8 +30,10 @@ Out of scope for Phase 1: sending SMS, morning check calls to food places, resta
 - **Incoming_Call_Webhook**: The HTTP endpoint Twilio calls when a call arrives.
 - **ConversationRelay**: The Twilio service that streams speech-to-text and text-to-speech between the call and the WebSocket.
 - **TwiML**: The XML instructions Twilio reads to control a call.
-- **Env_File**: The local .env file holding TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and ANTHROPIC_API_KEY.
+- **Public_Base_URL**: The public https address of the Meal_Angel_App, set in the PUBLIC_BASE_URL variable (for example https://abc123.ngrok-free.app), without a trailing slash.
+- **Env_File**: The local .env file holding TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, ANTHROPIC_API_KEY, and PUBLIC_BASE_URL.
 - **Env_Example_File**: The file .env.example listing the same variable names with empty values.
+- **WebSocket_Message**: A JSON message that ConversationRelay sends over the WebSocket, identified by its type field: setup, prompt, interrupt, dtmf, or error.
 - **Sample_Data**: Invented Food_Place records that are not real places.
 - **README**: The README.md file in the project root.
 
@@ -48,6 +50,12 @@ Out of scope for Phase 1: sending SMS, morning check calls to food places, resta
 3. WHEN ConversationRelay sends a WebSocket connection to the Meal_Angel_App, THE Meal_Angel_App SHALL accept the connection and process messages for that call.
 4. WHEN the call ends, THE Meal_Angel_App SHALL discard the conversation history for that call.
 5. IF the WebSocket connection closes unexpectedly, THEN THE Meal_Angel_App SHALL log the event and release the resources for that call.
+6. THE Meal_Angel_App SHALL build the ConversationRelay WebSocket URL by replacing "https://" in the Public_Base_URL with "wss://" and appending "/ws".
+7. WHEN the Meal_Angel_App receives a WebSocket_Message of type setup, THE Meal_Angel_App SHALL create an empty conversation history for the call.
+8. WHEN the Meal_Angel_App receives a WebSocket_Message of type prompt, THE Meal_Angel_App SHALL pass the Caller's spoken text to the AI_Module, add the turn to the conversation history, and send the reply text back over the WebSocket as a text message.
+9. WHEN the Meal_Angel_App receives a WebSocket_Message of type interrupt, dtmf, or error, THE Meal_Angel_App SHALL log the message and continue processing further messages.
+10. IF the Meal_Angel_App receives a WebSocket_Message with an unknown type, THEN THE Meal_Angel_App SHALL log an unknown-message-type entry and ignore the message.
+11. IF the Meal_Angel_App receives a WebSocket_Message that contains invalid JSON or lacks a required field, THEN THE Meal_Angel_App SHALL log the problem, skip that message, and keep the WebSocket loop running.
 
 ### Requirement 2: Ask for Location
 
@@ -148,7 +156,7 @@ Out of scope for Phase 1: sending SMS, morning check calls to food places, resta
 #### Acceptance Criteria
 
 1. THE AI_Module SHALL be the only module in the Meal_Angel_App that imports or calls the Anthropic_SDK.
-2. THE AI_Module SHALL expose one asynchronous function that accepts the conversation history and the latest Caller text and returns the reply text.
+2. THE AI_Module SHALL expose one asynchronous function named get_reply that accepts the conversation history, the latest Caller text, and the Known_Areas, and returns the reply text, so that a slow Claude response does not block other calls.
 3. THE AI_Module SHALL call Claude through the AsyncAnthropic client of the Anthropic_SDK.
 4. THE AI_Module SHALL store the conversation history as a list of messages whose role is either "user" or "assistant".
 5. THE AI_Module SHALL declare the find_open_food tool to Claude using Claude tool use, with one string input parameter named area.
@@ -183,11 +191,13 @@ Out of scope for Phase 1: sending SMS, morning check calls to food places, resta
 
 #### Acceptance Criteria
 
-1. THE Meal_Angel_App SHALL read TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and ANTHROPIC_API_KEY from the Env_File.
-2. THE Env_Example_File SHALL list TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and ANTHROPIC_API_KEY with empty values.
+1. THE Meal_Angel_App SHALL read TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, ANTHROPIC_API_KEY, and PUBLIC_BASE_URL from the Env_File.
+2. THE Env_Example_File SHALL list TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, ANTHROPIC_API_KEY, and PUBLIC_BASE_URL with empty values.
 3. THE .gitignore file SHALL list the Env_File so that git ignores it.
 4. IF a required variable is missing or empty at startup, THEN THE Meal_Angel_App SHALL stop startup with an error message naming the missing variable.
 5. THE Meal_Angel_App SHALL exclude secret values from all log output and all source files.
+6. IF PUBLIC_BASE_URL does not start with "https://" at startup, THEN THE Meal_Angel_App SHALL stop startup with an error message naming PUBLIC_BASE_URL.
+7. WHEN the Meal_Angel_App loads PUBLIC_BASE_URL, THE Meal_Angel_App SHALL remove any trailing "/" from the value.
 
 ### Requirement 12: Twilio Request Validation
 
@@ -198,6 +208,7 @@ Out of scope for Phase 1: sending SMS, morning check calls to food places, resta
 1. WHEN the Incoming_Call_Webhook receives a request, THE Meal_Angel_App SHALL validate the X-Twilio-Signature header using TWILIO_AUTH_TOKEN.
 2. IF the X-Twilio-Signature validation fails, THEN THE Meal_Angel_App SHALL respond with HTTP status 403 and return no TwiML.
 3. WHERE the developer sets a local-testing option in the Env_File to skip signature validation, THE Meal_Angel_App SHALL skip the validation and log a warning at startup.
+4. WHEN the Meal_Angel_App validates the X-Twilio-Signature header, THE Meal_Angel_App SHALL build the validation URL from the Public_Base_URL followed by "/incoming-call" and avoid using the URL of the received request, because the application sees a localhost URL behind ngrok.
 
 ### Requirement 13: Simple Code and Tests
 
@@ -211,8 +222,12 @@ Out of scope for Phase 1: sending SMS, morning check calls to food places, resta
 4. THE project SHALL include property-based pytest tests for the invariant and idempotence properties of Food_Search.
 5. THE project SHALL include a pytest test that loads the real data/food_places.json and checks that it is valid, that the Known_Areas are derived correctly, that the schedules meet the coverage rule in Requirement 10 criterion 7, and that the daily gurdwara is present.
 6. THE project SHALL run all tests without network access, Twilio credentials, or an Anthropic API key.
-7. THE project SHALL include pytest tests for the AI_Module that replace the AsyncAnthropic client with a mock and cover a plain text reply, a Tool_Use_Block for find_open_food followed by a final reply, a Tool_Use_Block for an unknown tool, and a client error that produces the fallback message.
-8. THE project SHALL list its Python dependencies in a requirements.txt file that includes the anthropic package and excludes the google-genai package.
+7. THE project SHALL include asynchronous pytest tests for the AI_Module, run with pytest-asyncio, that replace the AsyncAnthropic client with a mock and cover a plain text reply, a Tool_Use_Block for find_open_food followed by a final reply, a Tool_Use_Block for an unknown tool, and a client error that produces the fallback message.
+8. THE project SHALL list its Python dependencies in a requirements.txt file that includes fastapi, uvicorn, twilio, anthropic, python-dotenv, pytest, pytest-asyncio, hypothesis, and httpx, and excludes the google-genai package.
+9. THE project SHALL include pytest tests for the configuration module covering a missing variable error that names the variable (including PUBLIC_BASE_URL), a PUBLIC_BASE_URL that does not start with "https://", removal of a trailing "/" from PUBLIC_BASE_URL, and a successful load with all variables present.
+10. THE project SHALL include pytest tests for signature validation covering a valid signature, an invalid signature, and a request whose own host is localhost but whose signature was built from the Public_Base_URL and "/incoming-call", which must pass.
+11. THE project SHALL include a pytest test that checks the TwiML from the Incoming_Call_Webhook contains a ConversationRelay URL of the form wss:// plus the Public_Base_URL host plus /ws.
+12. THE project SHALL include pytest tests for the WebSocket handler that replace get_reply with an asynchronous mock and cover setup, prompt, interrupt, dtmf, and error messages, an unknown message type, invalid JSON, a prompt without voicePrompt followed by a valid prompt that still receives a reply, and discarding the call history on close.
 
 ### Requirement 14: Run Instructions
 
@@ -227,6 +242,8 @@ Out of scope for Phase 1: sending SMS, morning check calls to food places, resta
 5. THE README SHALL state that the food places in Phase 1 are Sample_Data and not real.
 6. THE README SHALL list what is out of scope for Phase 1.
 7. THE README SHALL state that the Env_File must never be committed.
+8. THE README SHALL include a step that sets PUBLIC_BASE_URL in the Env_File to the ngrok https URL.
+9. THE README SHALL state that the developer must update PUBLIC_BASE_URL in the Env_File, restart the app, and update the Twilio webhook whenever ngrok restarts and issues a new URL.
 
 ### Requirement 15: Phase 1 Scope
 

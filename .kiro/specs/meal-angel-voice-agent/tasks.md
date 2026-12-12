@@ -25,7 +25,7 @@ Rules for this plan:
     - Create `.env.example` listing `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `ANTHROPIC_API_KEY`, `PUBLIC_BASE_URL` (all empty), and the optional `SKIP_SIGNATURE_VALIDATION` with a comment that it is for local testing only. Add a comment that `PUBLIC_BASE_URL` looks like `https://abc123.ngrok-free.app` and changes each time ngrok restarts.
     - Check `.gitignore` and add a `.env` line if it is missing. Edit the file only; do not run git.
     - Create `pytest.ini` with `asyncio_mode = auto` and `testpaths = tests`.
-    - _Requirements: 11.2, 11.3_
+    - _Requirements: 11.1, 11.2, 11.3, 13.8_
 
 - [ ] 2. Food search logic (`food_search.py`) and data file
   - [ ] 2.1 Create data classes, loader, and `known_areas`
@@ -116,12 +116,12 @@ Rules for this plan:
     - Fields: `twilio_account_sid`, `twilio_auth_token`, `anthropic_api_key`, `public_base_url`, `skip_signature_validation`.
     - Raise `ConfigError` naming any missing or empty variable. Require `PUBLIC_BASE_URL` to start with `https://` and strip any trailing `/`.
     - Never log secret values.
-    - _Requirements: 11.1, 11.4, 11.5, 12.3_
+    - _Requirements: 11.1, 11.4, 11.5, 11.6, 11.7, 12.3_
 
   - [ ]* 4.2 Write unit tests for config
     - File: `tests/test_config.py`.
     - Cover: a missing variable gives an error naming it (including `PUBLIC_BASE_URL`), a trailing slash is removed, a non-https URL is rejected, and a full set of values loads. Use `monkeypatch` for environment variables.
-    - _Requirements: 11.4_
+    - _Requirements: 11.1, 11.4, 11.6, 11.7, 13.9_
 
 - [ ] 5. Claude module (`ai_module.py`)
   - [ ] 5.1 Implement `ai_module.py`
@@ -147,7 +147,7 @@ Rules for this plan:
     - Validate `X-Twilio-Signature` with the `twilio` `RequestValidator`, using the URL `PUBLIC_BASE_URL + "/incoming-call"` and not `request.url`. Return HTTP 403 with an empty body on failure.
     - Skip validation only when `skip_signature_validation` is set, and log a warning once at startup.
     - On success return TwiML with `<Connect><ConversationRelay url="wss://.../ws" welcomeGreeting="..."/></Connect>`. Build the `wss://` URL from `PUBLIC_BASE_URL` by swapping `https://` for `wss://` and adding `/ws`. The greeting introduces "Meal Angel" and asks for the caller's city, neighborhood, or nearby streets.
-    - _Requirements: 1.1, 1.2, 2.1, 12.1, 12.2, 12.3_
+    - _Requirements: 1.1, 1.2, 1.6, 2.1, 12.1, 12.2, 12.3, 12.4_
 
   - [ ] 6.2 Implement startup checks and the `/ws` WebSocket
     - On startup, load settings and the food list. Store the places and `known_areas` in app state. Let `ConfigError` and `FoodListError` stop startup with their message.
@@ -155,23 +155,23 @@ Rules for this plan:
     - In the `/ws` loop, parse each message as JSON and route by `type`: `setup` creates an empty history, `prompt` awaits `ai_module.get_reply` and sends `{"type": "text", "token": reply, "last": true}`, `interrupt`, `dtmf`, and `error` are logged and otherwise ignored, and any unknown type is logged and ignored.
     - Wrap each message in its own `try/except` so bad JSON or a missing `voicePrompt` is logged and skipped. Only a real disconnect ends the loop.
     - On close, log the event and delete that call's history.
-    - _Requirements: 1.3, 1.4, 1.5, 9.2, 9.9, 10.9, 10.10, 10.11, 11.4, 15.1_
+    - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 9.2, 9.9, 10.9, 10.10, 10.11, 11.4, 11.6, 15.1_
 
   - [ ]* 6.3 Write tests for `/incoming-call`
     - File: `tests/test_incoming_call.py`. Use FastAPI `TestClient` and set test environment variables with `monkeypatch`.
     - Cover: a valid signature built from `PUBLIC_BASE_URL` passes even though the request host is `localhost`, an invalid signature gives 403 with an empty body, the TwiML contains `ConversationRelay`, the `wss://.../ws` URL, and the greeting, and skip mode works.
-    - _Requirements: 1.1, 1.2, 12.1, 12.2, 12.3_
+    - _Requirements: 1.1, 1.2, 1.6, 12.1, 12.2, 12.3, 12.4, 13.10, 13.11_
 
   - [ ]* 6.4 Write tests for the WebSocket
     - File: `tests/test_websocket.py`. Replace `ai_module.get_reply` with an async mock.
     - Cover: `setup` then `prompt` returns a `text` message with `last` true, `interrupt`, `dtmf`, and `error` do not close the socket, an unknown type, invalid JSON, and a `prompt` with no `voicePrompt` are ignored and the next valid prompt still gets a reply, and the history is discarded on close.
-    - _Requirements: 1.3, 1.4, 1.5_
+    - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 9.2, 13.12_
 
 - [ ] 7. Documentation
   - [ ] 7.1 Write the README
     - Update `README.md` with: prerequisites (Python 3, Twilio account and number, Anthropic API key, ngrok), numbered setup steps (virtual environment, install dependencies, copy `.env.example` to `.env`, fill in keys including `PUBLIC_BASE_URL`), numbered steps to start uvicorn, start ngrok, copy the ngrok https address into `PUBLIC_BASE_URL`, restart the app, and set the Twilio number's incoming-call webhook to `<PUBLIC_BASE_URL>/incoming-call`.
     - Add the test command (`pytest`), a statement that the food places are sample data and not real, a list of what is out of scope for Phase 1, and a warning that `.env` must never be committed.
-    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 15.1, 15.3_
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 15.1, 15.3_
 
 - [ ] 8. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
