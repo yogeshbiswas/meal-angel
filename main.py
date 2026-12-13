@@ -93,7 +93,9 @@ def build_twiml(public_base_url: str) -> str:
     return (
         '<?xml version="1.0" encoding="UTF-8"?>'
         "<Response><Connect>"
-        f"<ConversationRelay url={ws_url} welcomeGreeting={greeting}/>"
+        f"<ConversationRelay url={ws_url} welcomeGreeting={greeting} "
+        'ttsProvider="Google" voice="en-US-Chirp3-HD-Aoede" '
+        'interruptSensitivity="low"/>'
         "</Connect></Response>"
     )
 
@@ -148,6 +150,13 @@ async def handle_message(websocket: WebSocket, raw: str, call_sid: str | None):
         await websocket.send_json({"type": "text", "token": reply, "last": True})
     elif msg_type == "interrupt":
         logger.info("Caller interrupted the agent (call %s)", call_sid)
+        heard = message.get("utteranceUntilInterrupt")
+        if heard:
+            # Keep only the part of the reply the caller actually heard.
+            for entry in reversed(call_histories.get(call_sid, [])):
+                if entry.get("role") == "assistant":
+                    entry["content"] = heard
+                    break
     elif msg_type == "dtmf":
         logger.info("Keypad press ignored (call %s): %s", call_sid, message.get("digit"))
     elif msg_type == "error":
